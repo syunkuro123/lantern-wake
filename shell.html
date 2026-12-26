@@ -1,0 +1,127 @@
+<!doctype html>
+<!--
+The MIT License
+
+Copyright © 2010-2025 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171831">
+<title>Lantern Wake — A paper boat that folds into a crane</title>
+<meta name="description" content="Steer a paper boat through a Japanese lantern festival. Hold to fold it into a crane, then dive to bring the river to life in one minute. A free 3D browser game by Sun.">
+<meta property="og:title" content="Lantern Wake">
+<meta property="og:description" content="One sheet of paper. Two ways down the river. A one-minute 3D game by Sun.">
+<meta property="og:image" content="https://syunkuro123.github.io/lantern-wake/cover.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle fill='%23de4123' cx='32' cy='32' r='32'/%3E%3Cpath fill='%23fff1c5' d='M5 21 30 34 36 13 51 8 42 17 39 32 59 23 40 45 20 46Z'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body,button{font-family:"Yu Gothic","YuGothic",sans-serif;font-weight:700;color:#fff5db;font-variant-numeric:tabular-nums}
+body{background:#141832;overflow:hidden;margin:0;user-select:none;-webkit-user-select:none;touch-action:none}
+#river,body,#shade{width:100%;height:100%;position:fixed;inset:0;display:block}
+#river{touch-action:none;outline:none}
+#shade{background:radial-gradient(ellipse at 52% 43%,transparent 44%,#10092055 112%),linear-gradient(180deg,#0b071f66 0,transparent 21%);pointer-events:none}
+#panel{position:fixed;inset:0;pointer-events:none;background:linear-gradient(95deg,rgba(8,8,31,.86) 0%,rgba(9,9,30,.42) 25%,transparent 56%);padding:0 6.2vw;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+button{cursor:pointer;border:none;background:none;pointer-events:auto;touch-action:none;display:inline-flex;align-items:center;justify-content:center}
+button:focus-visible{outline:3px solid #ffdf75;outline-offset:4px}
+#menu{display:flex;position:fixed;right:max(3.4vw,env(safe-area-inset-right));top:max(4vh,env(safe-area-inset-top));gap:8px;z-index:3}
+.disc{border:1px solid #fff6d162;border-radius:50%;width:43px;height:43px;background:#0b0f24aa;font-size:13px;letter-spacing:.02em}
+.disc:hover{background:#622d38}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#panel h1{letter-spacing:-.065em;font-size:clamp(54px,min(7.7vw,13.2vh),168px);line-height:.95;margin:.22em 0 .25em;text-shadow:0 3px 28px #180f27b3}
+#panel h1 em{font-style:normal;color:#ffce82}
+#panel h1 small{font-size:.57em;letter-spacing:-.04em}
+.crest{display:flex;align-items:center;gap:14px}
+.stamp{display:grid;place-items:center;width:2.1em;height:2.1em;font-size:19px;background:#df4127;border:1px solid #ffae70;outline:1px solid #d4381e;outline-offset:2px;border-radius:45%;transform:rotate(-8deg)}
+#chapter,.label{font-size:11px;letter-spacing:.245em;text-transform:uppercase;color:#ffd78d}
+#brief,#rule{margin:0 0 1em;max-width:min(31em,43vw);font-size:clamp(14px,1.25vw,22px);line-height:1.68;text-shadow:0 2px 6px #05051b}
+#brief span,#rule span{display:inline-block}
+#rule{font-size:clamp(13px,1.09vw,18px);font-weight:400;color:#fff2de;margin-bottom:1.65em}
+#play{gap:30px;background:#ffe1a3;box-shadow:0 7px 28px #14062470;color:#331622;font-size:16px;letter-spacing:.04em;min-height:54px;padding:0 25px;border-radius:40px;transition:background .2s,transform .2s}
+#play:hover{background:#fff2cf;transform:translateY(-2px)}
+#play svg{width:25px;height:25px}
+#foot{position:absolute;bottom:5vh;left:6.3vw;opacity:.88;display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.145em;text-transform:uppercase}
+#watch{color:#ffe6be;font-size:13px;padding:12px 0;margin-left:22px;letter-spacing:.04em;border-bottom:1px solid #ffe6be9a;line-height:1}
+[hidden]{display:none!important}
+#status{pointer-events:none;position:fixed;inset:0;text-shadow:0 2px 9px #121231}
+#track{position:absolute;top:0;left:0;right:0;height:4px;background:#fff2cb22}#track i{display:block;background:#ffd273;box-shadow:0 0 10px #ffae49;height:100%;transform-origin:0 50%}
+#meter{position:absolute;top:max(3.8vh,env(safe-area-inset-top));left:max(3.5vw,env(safe-area-inset-left));line-height:1;display:flex;align-items:center;gap:10px}
+#meter svg{height:43px;width:31px;color:#ffdb88;filter:drop-shadow(0 1px 3px #331026)}
+#found{font-size:clamp(28px,3.3vw,51px);letter-spacing:-.045em}
+#of{color:#fff5dbd9;font-size:16px}
+#combo{font-size:13px;letter-spacing:.065em;color:#ffda83}
+#time{position:absolute;top:max(4.9vh,env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-size:19px;letter-spacing:.11em}
+#tip{position:absolute;bottom:max(4vh,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);text-align:center;font-size:14px;letter-spacing:.055em;white-space:nowrap;color:#fff4cc;line-height:1.2;background:#12152cad;border:1px solid #fdd7925a;padding:11px 23px;border-radius:30px}
+#tip:empty{display:none}
+#fly{position:fixed;right:max(4vw,env(safe-area-inset-right));bottom:max(6vh,env(safe-area-inset-bottom));width:76px;height:76px;background:#14152eb0;border:1px solid #ffe6a3;color:#ffe6a3;flex-direction:column;gap:3px;border-radius:50%;font-size:12px;touch-action:none}
+#fly svg{width:38px;height:29px;stroke-width:1}
+#fly.down{background:#ffdb85;color:#31112b}
+#notice{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#17162e;font-size:18px;line-height:2;padding:30px;z-index:5}
+#notice a{color:#ffcc84}
+#loader{letter-spacing:.24em;font-size:14px}
+@media(max-aspect-ratio: 10/11){
+ #panel{padding:0 7%;justify-content:flex-start;padding-top:max(6.25vh,env(safe-area-inset-top));background:linear-gradient(#10122ede 0%,#10122e4d 33%,transparent 51%,transparent 69%,#0a0a21cf 100%)}
+ #panel h1{font-size:min(12.6vw,7vh);margin:.4em 0 .2em;line-height:1}
+ #panel h1 br{display:none}
+ #panel h1 em{margin-left:.2em}
+ .stamp{font-size:14px}
+ #chapter{font-size:9px}
+ #brief,#rule{font-size:13px;max-width:100%;line-height:1.48;margin-bottom:7px}
+ #rule{position:absolute;bottom:max(5vh,env(safe-area-inset-bottom));left:0;width:100%;max-width:none;text-align:center}
+ #actions{position:absolute;bottom:max(12.3vh,60px);left:0;width:100%;display:flex;justify-content:center}
+ #play{min-height:47px;font-size:14px;padding:0 20px}
+ #foot{display:none}
+ .disc{width:37px;height:37px;font-size:12px}
+ #meter{gap:4px}#meter svg{width:23px}
+ #combo{position:absolute;top:45px;left:5px;white-space:nowrap}
+ #menu{gap:5px}#time{font-size:15px}
+ #tip{font-size:12px;bottom:8.5vh;padding:9px 12px} body:has(#fly:not([hidden])) #tip{left:37%;max-width:65vw}
+ #fly{right:6vw;bottom:6vh}
+}
+@media(max-height:560px) and (orientation:landscape){#foot{display:none}#panel h1{font-size:11vh}#brief,#rule{font-size:12px;margin-bottom:1vh}.stamp{font-size:13px}#play{min-height:40px;font-size:13px}.disc{height:35px;width:35px}#actions{margin-top:1.6vh}#tip{font-size:12px;padding:8px 13px}}
+@media(prefers-reduced-motion:reduce){button{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="river" aria-label="Lantern Wake"></canvas><div id="shade"></div>
+<div id="status" hidden>
+ <div id="track"><i></i></div>
+ <div id="meter"><svg viewBox="0 0 32 48"><path d="M16 2 30 24 16 46 2 24Z"/><path d="M11 17h10v14H11zM13 14h6m-6 20h6M16 17v14"/></svg><b id="found">0</b><span id="of"></span><span id="combo"></span></div>
+ <span id="time"></span><div id="tip"></div>
+ <button id="fly" hidden><svg viewBox="0 0 40 24"><path d="m1 2 18 12L27 3l7 1-5 2-4 9 14-12-11 16-12 3z" fill="currentColor"/></svg><span>Fly</span></button>
+</div>
+<section id="panel">
+ <div class="crest"><span class="stamp">灯</span><span id="chapter">A river in one minute</span></div>
+ <h1 id="name">Lantern<br><em>Wake</em></h1>
+ <div id="brief"></div>
+ <div id="rule"></div>
+ <div id="actions"><button id="play"><span>Play</span><svg viewBox="0 0 28 28"><path d="M2 14H25M17 6l8 8-8 8"/></svg></button><button id="watch">Watch</button></div>
+ <div id="foot">Sun &nbsp; / &nbsp; Made with Astra 6.3</div>
+</section>
+<div id="menu">
+<button id="lang" class="disc">JP</button>
+<button id="sound" class="disc" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="m3 9 4 0 5-5v16l-5-5H3z"/><path id="waves" d="M15.5 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/></svg></button>
+<button id="pause" class="disc" aria-label="Pause" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3.6"/></svg></button>
+</div>
+<div id="notice"><span id="loader">LANTERN WAKE</span><noscript>Enable JavaScript to play.</noscript></div>
+<script>/*GAME*/</script>
+</body></html>
